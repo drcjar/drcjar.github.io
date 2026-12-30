@@ -511,6 +511,19 @@
       }, {threshold:0.5});
       document.querySelectorAll('section[id]').forEach(function(s){ io.observe(s); });
     }
+    /* Tag the Cal.com link with where this visitor came from, so each booking records its source. */
+    var q=new URLSearchParams(location.search), src=q.get('utm_source'), med=q.get('utm_medium');
+    if(!src){
+      var ref=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):'';
+      if(ref && ref!==location.hostname){ src=ref; med=/google|bing|duckduckgo|yahoo|ecosia/.test(ref)?'organic':'referral'; }
+      else { src='direct'; med='none'; }
+    }
+    document.querySelectorAll('a[href^="https://cal.com/"]').forEach(function(a){
+      var u=new URL(a.href);
+      u.searchParams.set('utm_source',src); u.searchParams.set('utm_medium',med||'none');
+      if(q.get('utm_campaign')) u.searchParams.set('utm_campaign',q.get('utm_campaign'));
+      a.href=u.toString();
+    });
   })();
 </script>
 </body>
